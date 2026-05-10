@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TaskGrid — Gestão de Obras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   TASKGRID — PREMIUM DESIGN SYSTEM
+   Inspired by: Stripe · Linear · Vercel · Apple · Raycast
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── DESIGN TOKENS ─── */
+[data-theme="dark"] {
+  --bg:       #04050a;
+  --s0:       #070810;
+  --s1:       #0b0d18;
+  --s2:       #101320;
+  --s3:       #151929;
+  --s4:       #1c2134;
+  --s5:       #232840;
+  --bd0:      rgba(255,255,255,.04);
+  --bd1:      rgba(255,255,255,.07);
+  --bd2:      rgba(255,255,255,.11);
+  --bd3:      rgba(255,255,255,.17);
+  --tx1:      #edf0ff;
+  --tx2:      #6b7799;
+  --tx3:      #3a4262;
+  --glass:    rgba(7,8,16,.78);
+  --hov:      rgba(255,255,255,.03);
+  --inp:      rgba(11,13,24,.9);
+  --shadow:   0 32px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05);
+  --shadow-m: 0 8px 32px rgba(0,0,0,.5);
+  --shadow-s: 0 2px 10px rgba(0,0,0,.35);
+  --cg:       rgba(255,255,255,.04);
+  --ct:       #4d5a7a;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+}
+[data-theme="light"] {
+  --bg:       #f5f7fc;
+  --s0:       #ffffff;
+  --s1:       #fafbff;
+  --s2:       #f0f2fa;
+  --s3:       #e8ebf5;
+  --s4:       #dee2ef;
+  --s5:       #d4d9ec;
+  --bd0:      rgba(0,0,0,.04);
+  --bd1:      rgba(0,0,0,.07);
+  --bd2:      rgba(0,0,0,.11);
+  --bd3:      rgba(0,0,0,.17);
+  --tx1:      #0c0f1e;
+  --tx2:      #4a5580;
+  --tx3:      #9aa3c2;
+  --glass:    rgba(255,255,255,.88);
+  --hov:      rgba(0,0,0,.02);
+  --inp:      rgba(255,255,255,.95);
+  --shadow:   0 16px 48px rgba(14,20,60,.12), 0 0 0 1px rgba(0,0,0,.06);
+  --shadow-m: 0 4px 20px rgba(14,20,60,.08);
+  --shadow-s: 0 1px 5px rgba(14,20,60,.06);
+  --cg:       rgba(0,0,0,.05);
+  --ct:       #8a94b8;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+}
+
+/* Accent palette */
+:root {
+  --a0: #7c3aed;    /* violet primary */
+  --a0h:#6d28d9;
+  --a0d:rgba(124,58,237,.12);
+  --a0g:rgba(124,58,237,.28);
+  --a1: #06b6d4;    /* cyan accent */
+  --a1d:rgba(6,182,212,.1);
+  --a2: #10b981;    /* emerald */
+  --a2d:rgba(16,185,129,.1);
+  --a3: #f59e0b;    /* amber */
+  --a3d:rgba(245,158,11,.1);
+  --a4: #3b82f6;    /* blue */
+  --a4d:rgba(59,130,246,.1);
+  --a5: #ec4899;    /* pink */
+  --a5d:rgba(236,72,153,.1);
+  --a6: #ef4444;    /* red */
+  --a6d:rgba(239,68,68,.1);
+  --r:  11px;
+  --r2: 16px;
+  --r3: 22px;
+  --ease: cubic-bezier(.16,1,.3,1);
+  --ease2: cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { height: 100%; overflow: hidden }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg); color: var(--tx1);
+  display: flex; font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.01em;
+}
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; flex-shrink: 0 }
+::-webkit-scrollbar { width: 3px; height: 3px }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 4px }
+
+/* ─── ATMOSPHERIC LAYER ─── */
+.atm {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.atm::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 0% 0%,   rgba(124,58,237,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 60% at 100% 85%, rgba(6,182,212,.05)  0%, transparent 50%),
+    radial-gradient(ellipse 50% 70% at 60% 20%,  rgba(59,130,246,.04) 0%, transparent 45%);
+  animation: atmDrift 18s ease-in-out infinite alternate;
+}
+@keyframes atmDrift {
+  from { transform: scale(1) }
+  to   { transform: scale(1.06) rotate(.5deg) }
+}
+.atm::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: var(--noise);
+  background-repeat: repeat;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  position: relative; z-index: 20;
+  width: 230px; height: 100vh; flex-shrink: 0;
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-right: 1px solid var(--bd1);
+  display: flex; flex-direction: column;
+  animation: sbIn .55s var(--ease) both;
+}
+@keyframes sbIn { from { transform: translateX(-24px); opacity: 0 } to { transform: translateX(0); opacity: 1 } }
+
+/* Brand */
+.brand {
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid var(--bd0);
+  display: flex; align-items: center; gap: 12px;
+  position: relative;
+}
+.brand::after {
+  content: '';
+  position: absolute; bottom: 0; left: 18px; right: 18px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--a0), transparent);
+  opacity: .2;
+}
+.logo {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--a0) 0%, var(--a1) 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px rgba(124,58,237,.4), 0 4px 18px rgba(124,58,237,.22);
+  position: relative; overflow: hidden;
+  transition: all .25s var(--ease);
+}
+.logo:hover { box-shadow: 0 0 0 1px rgba(124,58,237,.6), 0 6px 26px rgba(124,58,237,.35); transform: scale(1.04) }
+.logo::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.2) 0%, transparent 55%);
+}
+.logo::after {
+  content: '';
+  position: absolute; top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  animation: logoShine 5s ease-in-out infinite;
+}
+@keyframes logoShine {
+  0%,100% { transform: translateX(-80%) skewX(-20deg) }
+  50%      { transform: translateX(400%) skewX(-20deg) }
+}
+.logo svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.2; position: relative; z-index: 1 }
+
+.brand-info { flex: 1; min-width: 0 }
+.brand-name {
+  font-size: 15px; font-weight: 800; letter-spacing: -.45px; color: var(--tx1);
+}
+.brand-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px; color: var(--tx3); letter-spacing: 1.4px;
+  text-transform: uppercase; margin-top: 1px;
+}
+
+/* Nav groups */
+.nav-group { padding: 16px 11px 4px }
+.nav-gl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px; font-weight: 600; letter-spacing: 1.6px;
+  text-transform: uppercase; color: var(--tx3);
+  padding: 0 9px 8px; display: block;
+}
+.ni {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r); margin-bottom: 1px;
+  color: var(--tx3); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: color .15s var(--ease2), background .15s var(--ease2);
+}
+.ni::before {
+  content: '';
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+  width: 2.5px; height: 20px; border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, var(--a0), var(--a1));
+  transition: transform .22s var(--ease);
+}
+.nico {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; transition: all .18s var(--ease2);
+}
+.nico svg { width: 14px; height: 14px; transition: stroke .15s }
+.ni:hover { color: var(--tx1); background: var(--hov) }
+.ni:hover .nico { background: var(--s3); transform: scale(1.06) }
+.ni.on { color: var(--a0); background: var(--a0d) }
+.ni.on::before { transform: translateY(-50%) scaleY(1) }
+.ni.on .nico { background: rgba(124,58,237,.15) }
+.ni.on .nico svg { stroke: var(--a0) !important }
+
+.nbadge {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; padding: 2px 6px; border-radius: 5px;
+  background: rgba(239,68,68,.14); color: var(--a6);
+  border: 1px solid rgba(239,68,68,.18);
+}
+
+/* Footer */
+.sb-foot {
+  margin-top: auto; border-top: 1px solid var(--bd0);
+  padding: 14px 16px;
+}
+.urow { display: flex; align-items: center; gap: 9px }
+.uav {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--a0h), var(--a4));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; color: #fff;
+  box-shadow: 0 0 14px rgba(124,58,237,.3);
+}
+.uname { font-size: 12px; font-weight: 700; color: var(--tx1) }
+.urole { font-size: 10px; color: var(--tx3); margin-top: 1px }
+.tbtn {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid var(--bd1); background: transparent;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all .18s var(--ease2);
+}
+.tbtn:hover { background: var(--s3); transform: rotate(18deg) scale(1.1) }
+
+/* ─── MAIN ─── */
+.main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative; z-index: 1 }
+
+/* Topbar */
+.topbar {
+  height: 55px; flex-shrink: 0;
+  background: var(--glass); backdrop-filter: blur(24px) saturate(150%);
+  border-bottom: 1px solid var(--bd0);
+  display: flex; align-items: center; padding: 0 24px; gap: 10px;
+  animation: tbIn .4s .2s var(--ease) both;
+}
+@keyframes tbIn { from { opacity: 0; transform: translateY(-10px) } to { opacity: 1; transform: translateY(0) } }
+.tb-meta { flex: 1 }
+.tb-title { font-size: 14.5px; font-weight: 700; letter-spacing: -.3px; color: var(--tx1) }
+.tb-crumb {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--tx3); margin-top: 1px; letter-spacing: .2px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 14px; height: 34px; border-radius: var(--r);
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none; letter-spacing: -.15px;
+  transition: all .18s var(--ease2); white-space: nowrap;
+  position: relative; overflow: hidden;
+}
+.btn svg { width: 13px; height: 13px; flex-shrink: 0; transition: transform .2s var(--ease) }
+.btn:active { transform: scale(.97) }
+.btn-ghost {
+  background: transparent; color: var(--tx2);
+  border: 1px solid var(--bd2);
+}
+.btn-ghost:hover { background: var(--s3); color: var(--tx1); border-color: var(--bd3); transform: translateY(-1px) }
+.btn-primary {
+  background: var(--a0); color: #fff;
+  box-shadow: 0 0 0 1px rgba(124,58,237,.5), 0 4px 16px rgba(124,58,237,.3);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.14) 0%, transparent 55%);
+  opacity: 0; transition: opacity .18s;
+}
+.btn-primary:hover::before { opacity: 1 }
+.btn-primary:hover { background: var(--a0h); transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(124,58,237,.7), 0 6px 22px rgba(124,58,237,.38) }
+.btn-sm { height: 29px; padding: 0 12px; font-size: 12px; border-radius: 8px }
+.btn-danger { background: var(--a6d); color: var(--a6); border: 1px solid rgba(239,68,68,.18) }
+.btn-danger:hover { background: rgba(239,68,68,.2); transform: translateY(-1px) }
+
+/* ─── CONTENT ─── */
+.content { flex: 1; overflow-y: auto; padding: 24px 26px }
+
+/* Pages & Sub-panels */
+.page { display: none }
+.page.on {
+  display: block;
+  animation: pgIn .32s var(--ease) both;
+}
+@keyframes pgIn { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
+.sp { display: none }
+.sp.on { display: block; animation: pgIn .26s var(--ease) both }
+
+/* Page header */
+.ph {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 22px; gap: 14px; flex-wrap: wrap;
+}
+.ph-title {
+  font-size: 22px; font-weight: 800; letter-spacing: -.65px;
+  background: linear-gradient(135deg, var(--tx1) 60%, var(--tx2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.ph-sub { font-size: 12.5px; color: var(--tx3); margin-top: 4px; letter-spacing: -.1px }
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex; border-bottom: 1px solid var(--bd1);
+  margin-bottom: 22px;
+}
+.tab {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 16px; font-size: 13px; font-weight: 500;
+  color: var(--tx3); background: transparent; border: none;
+  border-bottom: 1.5px solid transparent;
+  cursor: pointer; position: relative; bottom: -1px;
+  transition: color .15s, background .15s;
+  font-family: 'Inter', sans-serif; letter-spacing: -.15px;
+}
+.tab svg { width: 13px; height: 13px; flex-shrink: 0 }
+.tab:hover { color: var(--tx1); background: rgba(255,255,255,.02) }
+.tab.on { color: var(--a0); border-bottom-color: var(--a0) }
+.tabn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px; padding: 1px 6px; border-radius: 5px;
+  background: var(--s3); color: var(--tx3); transition: all .15s;
+}
+.tab.on .tabn { background: var(--a0d); color: var(--a0) }
+
+/* ─── METRIC CARDS ─── */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 11px; margin-bottom: 20px }
+.mc {
+  background: var(--s1); border: 1px solid var(--bd1); border-radius: var(--r2);
+  padding: 15px 16px; position: relative; overflow: hidden; cursor: default;
+  transition: transform .22s var(--ease), border-color .18s, box-shadow .22s;
+  animation: mcIn .45s var(--ease) both;
+}
+.mc:nth-child(1){animation-delay:.04s}.mc:nth-child(2){animation-delay:.09s}.mc:nth-child(3){animation-delay:.14s}.mc:nth-child(4){animation-delay:.19s}.mc:nth-child(5){animation-delay:.24s}
+@keyframes mcIn { from { opacity:0; transform:translateY(14px) scale(.98) } to { opacity:1; transform:translateY(0) scale(1) } }
+.mc:hover { transform: translateY(-4px); border-color: var(--bd2); box-shadow: var(--shadow-m) }
+/* top accent line */
+.mc::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; opacity: .7 }
+/* glow sphere */
+.mc::after { content: ''; position: absolute; width: 70px; height: 70px; border-radius: 50%; top: -22px; right: -20px; opacity: .18; transition: opacity .22s }
+.mc:hover::after { opacity: .32 }
+
+/* accent variants */
+.m0::before{background:linear-gradient(90deg,var(--a0),transparent)}.m0::after{background:radial-gradient(var(--a0),transparent)}.m0 .mi{background:var(--a0d)}.m0 .mi svg{stroke:var(--a0)}.m0 .mv{color:var(--a0)}
+.m1::before{background:linear-gradient(90deg,var(--a1),transparent)}.m1::after{background:radial-gradient(var(--a1),transparent)}.m1 .mi{background:var(--a1d)}.m1 .mi svg{stroke:var(--a1)}.m1 .mv{color:var(--a1)}
+.m2::before{background:linear-gradient(90deg,var(--a2),transparent)}.m2::after{background:radial-gradient(var(--a2),transparent)}.m2 .mi{background:var(--a2d)}.m2 .mi svg{stroke:var(--a2)}.m2 .mv{color:var(--a2)}
+.m3::before{background:linear-gradient(90deg,var(--a3),transparent)}.m3::after{background:radial-gradient(var(--a3),transparent)}.m3 .mi{background:var(--a3d)}.m3 .mi svg{stroke:var(--a3)}.m3 .mv{color:var(--a3)}
+.m4::before{background:linear-gradient(90deg,var(--a4),transparent)}.m4::after{background:radial-gradient(var(--a4),transparent)}.m4 .mi{background:var(--a4d)}.m4 .mi svg{stroke:var(--a4)}.m4 .mv{color:var(--a4)}
+.m5::before{background:linear-gradient(90deg,var(--a5),transparent)}.m5::after{background:radial-gradient(var(--a5),transparent)}.m5 .mi{background:var(--a5d)}.m5 .mi svg{stroke:var(--a5)}.m5 .mv{color:var(--a5)}
+
+.mi { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:11px; position:relative; z-index:1 }
+.mi svg { width:14px; height:14px }
+.ml { font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.9px; text-transform:uppercase; color:var(--tx3); margin-bottom:5px; position:relative; z-index:1 }
+.mv { font-size:23px; font-weight:800; letter-spacing:-.7px; line-height:1; position:relative; z-index:1 }
+.ms { font-size:10px; color:var(--tx3); margin-top:3px; position:relative; z-index:1 }
+
+/* ─── TABLE AREA ─── */
+.tbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:11px; gap:9px; flex-wrap:wrap }
+.srch {
+  display:flex; align-items:center; gap:8px;
+  background:var(--s1); border:1px solid var(--bd1);
+  border-radius:var(--r); padding:0 12px; height:34px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.srch:focus-within { border-color:rgba(124,58,237,.4); box-shadow:0 0 0 3px rgba(124,58,237,.1) }
+.srch svg { width:13px; height:13px; stroke:var(--tx3); flex-shrink:0 }
+.srch input { border:none; background:transparent; outline:none; font-size:13px; color:var(--tx1); width:165px; font-family:'Inter',sans-serif }
+.srch input::placeholder { color:var(--tx3) }
+
+.twrap {
+  background:var(--s1); border:1px solid var(--bd1);
+  border-radius:var(--r2); overflow:hidden;
+  box-shadow: var(--shadow-s);
+  animation: tbReveal .38s .1s var(--ease) both;
+}
+@keyframes tbReveal { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+table { width:100%; border-collapse:collapse; font-size:13px }
+thead th {
+  background:var(--s2); color:var(--tx3);
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px; font-weight:600; letter-spacing:.9px; text-transform:uppercase;
+  padding:10px 13px; text-align:left; border-bottom:1px solid var(--bd0);
+  white-space:nowrap;
+}
+thead th:first-child { width:36px; text-align:center }
+tbody tr { border-bottom:1px solid var(--bd0); transition:background .1s }
+tbody tr:last-child { border-bottom:none }
+tbody tr:hover { background:rgba(124,58,237,.03) }
+td { padding:10px 13px; color:var(--tx1); vertical-align:middle }
+td:first-child { text-align:center; color:var(--tx3); font-family:'JetBrains Mono',monospace; font-size:11px }
+.cn { font-weight:600; letter-spacing:-.15px }
+.cm { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--tx2) }
+.cv { font-weight:700; color:var(--a2); font-size:13px; letter-spacing:-.15px }
+.cq { font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; color:var(--a4); letter-spacing:-.3px }
+
+/* Pills */
+.pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:6px; font-size:10.5px; font-weight:600; white-space:nowrap; font-family:'JetBrains Mono',monospace; letter-spacing:.3px }
+.p0 { background:var(--a0d); color:var(--a0) }
+.p1 { background:var(--a1d); color:var(--a1) }
+.p2 { background:var(--a3d); color:var(--a3) }
+
+/* PDF badge */
+.pbadge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 9px; border-radius:6px; font-size:10.5px; font-weight:600;
+  background:var(--a6d); color:var(--a6);
+  border:1px solid rgba(239,68,68,.16); cursor:pointer;
+  max-width:115px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  transition:all .15s;
+}
+.pbadge:hover { background:rgba(239,68,68,.18); transform:scale(1.04) }
+.pbadge svg { width:10px; height:10px; flex-shrink:0 }
+.pnone { color:var(--tx3); font-family:'JetBrains Mono',monospace; font-size:11px }
+
+/* Row actions */
+.ac { display:flex; gap:5px }
+.ab {
+  width:28px; height:28px; border-radius:7px;
+  border:1px solid var(--bd1); background:transparent; color:var(--tx3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:all .15s var(--ease2); flex-shrink:0;
+}
+.ab svg { width:12px; height:12px; transition:none }
+.ab:hover { background:var(--s3); color:var(--tx1); border-color:rgba(124,58,237,.35); transform:scale(1.1) }
+.ab.del:hover { background:var(--a6d); color:var(--a6); border-color:rgba(239,68,68,.25) }
+
+/* ─── ADD FORM ─── */
+.af {
+  display:none; background:var(--s2);
+  border-top:1px solid var(--bd0);
+  padding:13px 16px; gap:9px; flex-wrap:wrap; align-items:flex-end;
+}
+.af.open { display:flex; animation:afIn .22s var(--ease) both }
+@keyframes afIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.fg { display:flex; flex-direction:column; gap:5px; flex:1; min-width:100px }
+.fl { font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--tx3) }
+.fi, .fs {
+  background:var(--inp); border:1px solid var(--bd2);
+  border-radius:8px; padding:0 10px; height:32px; font-size:13px; color:var(--tx1);
+  outline:none; transition:border-color .15s, box-shadow .15s;
+  font-family:'Inter',sans-serif;
+}
+.fi:focus, .fs:focus { border-color:rgba(124,58,237,.5); box-shadow:0 0 0 3px rgba(124,58,237,.1) }
+.fs option { background:var(--s2) }
+.fa-btns { display:flex; gap:7px; align-items:flex-end }
+
+/* ─── EMPTY STATE ─── */
+.er td { text-align:center; padding:48px; color:var(--tx3); font-size:13px }
+.ei { width:42px; height:42px; border-radius:12px; background:var(--s3); border:1px solid var(--bd1); display:flex; align-items:center; justify-content:center; margin:0 auto 11px }
+.ei svg { width:19px; height:19px; stroke:var(--tx3) }
+
+/* ─── OVERLAYS ─── */
+.ovl {
+  display:none; position:fixed; inset:0;
+  background:rgba(4,5,10,.82); backdrop-filter:blur(12px);
+  z-index:200; align-items:center; justify-content:center;
+}
+.ovl.open { display:flex; animation:ovIn .2s ease both }
+@keyframes ovIn { from{opacity:0} to{opacity:1} }
+.modal {
+  background:var(--s1); border:1px solid var(--bd3);
+  border-radius:var(--r3); width:min(540px,95vw); max-height:90vh; overflow-y:auto;
+  box-shadow:var(--shadow);
+  animation:mdIn .24s var(--ease) both;
+}
+@keyframes mdIn { from{opacity:0;transform:scale(.95) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.mh { display:flex; align-items:center; padding:16px 20px; border-bottom:1px solid var(--bd0); gap:10px }
+.mh-ico { width:32px; height:32px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center }
+.mh-ico svg { width:14px; height:14px }
+.mh-title { font-size:14.5px; font-weight:700; letter-spacing:-.3px; flex:1 }
+.mclose {
+  width:28px; height:28px; border-radius:8px; border:1px solid var(--bd1);
+  background:transparent; color:var(--tx3); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:all .15s;
+}
+.mclose:hover { background:var(--a6d); color:var(--a6); border-color:rgba(239,68,68,.25); transform:rotate(90deg) }
+.mclose svg { width:11px; height:11px; transition:none }
+.mb { padding:18px 20px }
+.mb label { display:flex; flex-direction:column; gap:5px; font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--tx3); margin-bottom:12px }
+.mb .fi { width:100%; height:36px }
+.mf { padding:13px 20px; border-top:1px solid var(--bd0); display:flex; gap:8px; justify-content:flex-end }
+
+/* Drop zone */
+.dz {
+  border:1.5px dashed var(--bd2); border-radius:13px;
+  padding:22px; text-align:center; cursor:pointer; transition:all .2s;
+}
+.dz:hover, .dz.drag { border-color:var(--a0); background:var(--a0d) }
+.dz-icon { width:42px; height:42px; border-radius:11px; background:var(--a0d); display:flex; align-items:center; justify-content:center; margin:0 auto 10px; transition:transform .22s var(--ease) }
+.dz:hover .dz-icon { transform:translateY(-4px) scale(1.08) }
+.dz-icon svg { width:19px; height:19px; stroke:var(--a0) }
+.dz p { font-size:13px; color:var(--tx2); margin-bottom:3px; font-weight:500 }
+.dz span { font-size:11px; color:var(--tx3) }
+#pfi { display:none }
+.plist { margin-top:9px; display:flex; flex-direction:column; gap:5px }
+.pi { display:flex; align-items:center; gap:9px; background:var(--s2); border:1px solid var(--bd1); border-radius:9px; padding:8px 11px; transition:border-color .14s }
+.pi:hover { border-color:var(--bd2) }
+.pi-ico { width:28px; height:28px; border-radius:7px; background:var(--a6d); display:flex; align-items:center; justify-content:center; flex-shrink:0 }
+.pi-ico svg { width:12px; height:12px; stroke:var(--a6) }
+.pi-n { flex:1; font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.pi-s { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--tx3); white-space:nowrap }
+.pi-acts { display:flex; gap:3px; flex-shrink:0 }
+.pa { width:26px; height:26px; border-radius:6px; border:1px solid var(--bd1); background:transparent; color:var(--tx3); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .12s }
+.pa svg { width:11px; height:11px; transition:none }
+.pa.pv:hover { background:var(--a4d); color:var(--a4); border-color:rgba(59,130,246,.3) }
+.pa.pd:hover { background:var(--a2d); color:var(--a2); border-color:rgba(16,185,129,.3) }
+.pa.pr:hover { background:var(--a6d); color:var(--a6); border-color:rgba(239,68,68,.3) }
+
+/* PDF Viewer */
+.pvm {
+  background:var(--s1); border:1px solid var(--bd3);
+  border-radius:var(--r3); width:min(920px,96vw); height:90vh;
+  display:flex; flex-direction:column;
+  box-shadow:var(--shadow); animation:mdIn .24s var(--ease) both; overflow:hidden;
+}
+.pvm-head { display:flex; align-items:center; gap:10px; padding:13px 18px; border-bottom:1px solid var(--bd0); flex-shrink:0 }
+.pvm-title { flex:1; font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:-.2px }
+.pvm-body { flex:1; overflow:hidden; background:var(--bg) }
+.pvm-body iframe { width:100%; height:100%; border:none; display:block }
+.nopre { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:10px; color:var(--tx3) }
+.nopre svg { width:44px; height:44px; opacity:.2 }
+
+/* ─── CHARTS DASHBOARD ─── */
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:11px; margin-bottom:20px }
+.kpi {
+  background:var(--s1); border:1px solid var(--bd1); border-radius:var(--r2);
+  padding:15px 16px; display:flex; align-items:center; gap:12px;
+  position:relative; overflow:hidden; cursor:default;
+  transition:transform .22s var(--ease), border-color .18s, box-shadow .22s;
+  animation:mcIn .45s var(--ease) both;
+}
+.kpi:hover { transform:translateY(-3px); border-color:var(--bd2); box-shadow:var(--shadow-m) }
+.kpi::after { content:''; position:absolute; width:54px; height:54px; border-radius:50%; top:-14px; right:-14px; opacity:.2 }
+.ki0::after{background:radial-gradient(var(--a0),transparent)}.ki1::after{background:radial-gradient(var(--a2),transparent)}.ki2::after{background:radial-gradient(var(--a1),transparent)}.ki3::after{background:radial-gradient(var(--a0),transparent)}.ki4::after{background:radial-gradient(var(--a3),transparent)}.ki5::after{background:radial-gradient(var(--a6),transparent)}
+.kpi-ico { width:38px; height:38px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; position:relative; z-index:1 }
+.kpi-ico svg { width:17px; height:17px }
+.kpi-lbl { font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--tx3); margin-bottom:4px; position:relative; z-index:1 }
+.kpi-v { font-size:19px; font-weight:800; letter-spacing:-.5px; line-height:1; position:relative; z-index:1 }
+.kpi-s { font-size:10px; color:var(--tx3); margin-top:2px; position:relative; z-index:1 }
+
+.csel-row { display:flex; align-items:center; gap:10px; margin-bottom:17px; flex-wrap:wrap }
+.csel {
+  display:flex; align-items:center; gap:8px;
+  background:var(--s1); border:1px solid var(--bd2);
+  border-radius:var(--r); padding:0 13px; height:34px;
+}
+.csel svg { width:13px; height:13px; stroke:var(--a0); flex-shrink:0 }
+.csel select { background:transparent; border:none; outline:none; color:var(--tx1); font-size:13px; cursor:pointer; font-family:'Inter',sans-serif; font-weight:500 }
+.csel select option { background:var(--s2) }
+.chint { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--tx3) }
+
+.cgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.cc {
+  background:var(--s1); border:1px solid var(--bd1); border-radius:var(--r2);
+  padding:18px 20px; position:relative; overflow:hidden;
+  transition:border-color .18s, box-shadow .2s;
+  animation:mcIn .45s .05s var(--ease) both;
+}
+.cc::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(124,58,237,.015),transparent 55%); pointer-events:none }
+.cc:hover { border-color:var(--bd2); box-shadow:var(--shadow-s) }
+.cc.wide { grid-column:1/-1 }
+.cc-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px }
+.cc-title { font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; letter-spacing:-.2px }
+.cc-title svg { width:13px; height:13px; flex-shrink:0 }
+.cc-sub { font-size:10.5px; color:var(--tx3); margin-top:2px }
+.cc-tag {
+  font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.5px;
+  padding:2px 8px; border-radius:5px;
+  background:var(--a0d); color:var(--a0); border:1px solid rgba(124,58,237,.18); white-space:nowrap;
+}
+.cw { position:relative; height:196px }
+.cw.tall { height:258px }
+.cv-panel { display:none }
+.cv-panel.on { display:grid; animation:pgIn .3s var(--ease) both }
+
+/* ─── DOCUMENTS ─── */
+.dh { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px }
+.dsearch {
+  display:flex; align-items:center; gap:8px;
+  background:var(--s1); border:1px solid var(--bd1);
+  border-radius:var(--r); padding:0 12px; height:34px; width:205px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.dsearch:focus-within { border-color:rgba(124,58,237,.4); box-shadow:0 0 0 3px rgba(124,58,237,.1) }
+.dsearch svg { width:13px; height:13px; stroke:var(--tx3); flex-shrink:0 }
+.dsearch input { border:none; background:transparent; outline:none; font-size:13px; color:var(--tx1); width:100%; font-family:'Inter',sans-serif }
+.dsearch input::placeholder { color:var(--tx3) }
+.dfilters { display:flex; gap:5px; flex-wrap:wrap }
+.fc {
+  padding:0 13px; height:30px; border-radius:8px; font-size:12px; font-weight:500;
+  cursor:pointer; border:1px solid var(--bd1); background:transparent; color:var(--tx3);
+  transition:all .15s; font-family:'Inter',sans-serif; display:flex; align-items:center;
+}
+.fc:hover { background:var(--s3); color:var(--tx1); transform:translateY(-1px) }
+.fc.on { background:var(--a0d); color:var(--a0); border-color:rgba(124,58,237,.28) }
+
+.dgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(228px,1fr)); gap:12px }
+.dcard {
+  background:var(--s1); border:1px solid var(--bd1); border-radius:var(--r2);
+  padding:14px; display:flex; flex-direction:column; gap:11px;
+  position:relative; overflow:hidden;
+  transition:transform .22s var(--ease), border-color .18s, box-shadow .22s;
+  animation:mcIn .38s var(--ease) both;
+}
+.dcard::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:1.5px;
+  background:linear-gradient(90deg,var(--a6),var(--a0));
+  opacity:0; transition:opacity .18s;
+}
+.dcard:hover { transform:translateY(-4px); border-color:var(--bd2); box-shadow:var(--shadow-m) }
+.dcard:hover::after { opacity:1 }
+.dc-top { display:flex; align-items:flex-start; gap:11px }
+.dc-ico { width:38px; height:38px; border-radius:10px; background:var(--a6d); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .22s var(--ease) }
+.dcard:hover .dc-ico { transform:scale(1.08) }
+.dc-ico svg { width:17px; height:17px; stroke:var(--a6) }
+.dc-name { font-size:13px; font-weight:700; color:var(--tx1); line-height:1.4; letter-spacing:-.15px; word-break:break-word }
+.dc-meta { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--tx3); margin-top:2px }
+.dc-src { display:inline-flex; padding:2px 8px; border-radius:5px; font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.5px; text-transform:uppercase; margin-top:4px }
+.src-f { background:var(--a0d); color:var(--a0); border:1px solid rgba(124,58,237,.16) }
+.src-a { background:var(--a4d); color:var(--a4); border:1px solid rgba(59,130,246,.16) }
+.src-p { background:var(--a3d); color:var(--a3); border:1px solid rgba(245,158,11,.16) }
+.dc-acts { display:flex; gap:7px; border-top:1px solid var(--bd0); padding-top:10px; margin-top:auto }
+.dc-acts .btn { flex:1; justify-content:center; font-size:11.5px; height:28px; padding:0 8px }
+.dempty { grid-column:1/-1; text-align:center; padding:50px; color:var(--tx3) }
+.dempty svg { width:40px; height:40px; opacity:.18; margin-bottom:11px; display:block; margin-left:auto; margin-right:auto }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:22px; right:22px;
+  background:var(--s2); border:1px solid var(--bd3);
+  border-left:2.5px solid var(--a0); border-radius:12px;
+  padding:11px 15px; font-size:13px; color:var(--tx1);
+  z-index:999; opacity:0; transform:translateY(12px) scale(.97);
+  transition:all .25s var(--ease); pointer-events:none;
+  box-shadow:var(--shadow-m); display:flex; align-items:center; gap:9px;
+  font-weight:500; max-width:280px; backdrop-filter:blur(14px);
+  letter-spacing:-.1px;
+}
+.toast svg { width:13px; height:13px; stroke:var(--a0); flex-shrink:0; transition:none }
+.toast.show { opacity:1; transform:translateY(0) scale(1) }
+.toast.err { border-left-color:var(--a6) }
+.toast.err svg { stroke:var(--a6) }
+
+/* Placeholder pages */
+.placeholder { padding:64px; text-align:center; color:var(--tx3); font-size:13px; opacity:.5 }
+</style>
+</head>
+<body>
+<div class="atm"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+    </div>
+    <div class="brand-info">
+      <div class="brand-name">TaskGrid</div>
+      <div class="brand-tag">Gestão de Obras</div>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <span class="nav-gl">Principal</span>
+    <div class="ni on" onclick="showPage('planilhas',this)">
+      <div class="nico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></div>Planilhas
+    </div>
+    <div class="ni" onclick="showPage('graficos',this)">
+      <div class="nico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>Dashboard
+    </div>
+    <div class="ni" onclick="showPage('docs',this)">
+      <div class="nico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Documentos
+      <span class="nbadge" id="dbadge">0</span>
+    </div>
+  </div>
+
+  <div class="nav-group">
+    <span class="nav-gl">Sistema</span>
+    <div class="ni" onclick="showPage('cfg',this)">
+      <div class="nico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>Configurações
+    </div>
+    <div class="ni" onclick="showPage('usr',this)">
+      <div class="nico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>Usuários
+    </div>
+  </div>
+
+  <div class="sb-foot">
+    <div class="urow">
+      <div class="uav">AD</div>
+      <div><div class="uname">Administrador</div><div class="urole">Gestor Geral</div></div>
+      <button class="tbtn" id="tbtn" onclick="toggleTheme()">☀️</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <header class="topbar">
+    <div class="tb-meta">
+      <div class="tb-title" id="tbtitle">Planilhas Inteligentes</div>
+      <div class="tb-crumb" id="tbcrumb">TaskGrid / Planilhas</div>
+    </div>
+    <button class="btn btn-ghost btn-sm">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="addCurrent()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Novo
+    </button>
+  </header>
+
+  <div class="content">
+
+    <!-- ╔══ PLANILHAS ══╗ -->
+    <div class="page on" id="page-planilhas">
+      <div class="ph">
+        <div><div class="ph-title">Controle Geral</div><div class="ph-sub">Forme, Argamassa e Projetos unificados</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab on" onclick="swSh('forma',this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Forma<span class="tabn" id="cnt-forma">0</span>
+        </button>
+        <button class="tab" onclick="swSh('argamassa',this)">
+          <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          Argamassa<span class="tabn" id="cnt-argamassa">0</span>
+        </button>
+        <button class="tab" onclick="swSh('projetos',this)">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          Projetos<span class="tabn" id="cnt-projetos">0</span>
+        </button>
+      </div>
+
+      <!-- FORMA -->
+      <div class="sp on" id="sp-forma">
+        <div class="metrics">
+          <div class="mc m0"><div class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div class="ml">Total</div><div class="mv" id="sf-total">0</div><div class="ms">registros</div></div>
+          <div class="mc m1"><div class="mi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="ml">Pedidos</div><div class="mv" id="sf-ped">0</div><div class="ms">cadastrados</div></div>
+          <div class="mc m4"><div class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="ml">QTD Total</div><div class="mv" id="sf-qty">0</div><div class="ms">unidades</div></div>
+          <div class="mc m2"><div class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ml">Com PDF</div><div class="mv" id="sf-pdf">0</div><div class="ms">anexados</div></div>
+          <div class="mc m3"><div class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="ml">Responsáveis</div><div class="mv" id="sf-resp">0</div><div class="ms">únicos</div></div>
+        </div>
+        <div class="tbar">
+          <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar na forma…" oninput="filt('forma',this.value)"></div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Filtrar</button>
+            <button class="btn btn-primary btn-sm" onclick="tog('forma')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adicionar</button>
+          </div>
+        </div>
+        <div class="twrap">
+          <table><thead><tr><th>#</th><th>Nome</th><th>Pedido</th><th>QTD</th><th>UF</th><th>Responsável</th><th>Data</th><th>Anexo</th><th>Ações</th></tr></thead>
+          <tbody id="tb-forma"></tbody></table>
+          <div class="af" id="af-forma">
+            <div class="fg"><div class="fl">Nome</div><input class="fi" id="ff-n" placeholder="Ex: Pilar P1"></div>
+            <div class="fg"><div class="fl">Pedido</div><input class="fi" id="ff-p" placeholder="PED-001"></div>
+            <div class="fg" style="max-width:75px"><div class="fl">QTD</div><input class="fi" id="ff-q" type="number" placeholder="0" min="0"></div>
+            <div class="fg" style="max-width:90px"><div class="fl">UF</div>
+              <select class="fs" id="ff-uf">
+                <option value="">—</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
+              </select>
+            </div>
+            <div class="fg"><div class="fl">Responsável</div><input class="fi" id="ff-r" placeholder="Nome"></div>
+            <div class="fg"><div class="fl">Data</div><input class="fi" id="ff-d" type="date"></div>
+            <div class="fa-btns">
+              <button class="btn btn-primary btn-sm" onclick="addRow('forma')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button>
+              <button class="btn btn-ghost btn-sm" onclick="tog('forma')">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARGAMASSA -->
+      <div class="sp" id="sp-argamassa">
+        <div class="metrics">
+          <div class="mc m0"><div class="mi"><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div><div class="ml">Total</div><div class="mv" id="sa-total">0</div><div class="ms">registros</div></div>
+          <div class="mc m2"><div class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="ml">Valor Total</div><div class="mv" id="sa-val" style="font-size:15px;padding-top:2px">R$0</div><div class="ms">somado</div></div>
+          <div class="mc m4"><div class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ml">Com PDF</div><div class="mv" id="sa-pdf">0</div><div class="ms">anexados</div></div>
+          <div class="mc m3"><div class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="ml">Este Mês</div><div class="mv" id="sa-mes">0</div><div class="ms">entradas</div></div>
+        </div>
+        <div class="tbar">
+          <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar argamassa…" oninput="filt('argamassa',this.value)"></div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Filtrar</button>
+            <button class="btn btn-primary btn-sm" onclick="tog('argamassa')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adicionar</button>
+          </div>
+        </div>
+        <div class="twrap">
+          <table><thead><tr><th>#</th><th>Nome</th><th>Valor (R$)</th><th>Data</th><th>Anexo</th><th>Ações</th></tr></thead>
+          <tbody id="tb-argamassa"></tbody></table>
+          <div class="af" id="af-argamassa">
+            <div class="fg"><div class="fl">Nome</div><input class="fi" id="fa-n" placeholder="Ex: ARG-01"></div>
+            <div class="fg"><div class="fl">Valor (R$)</div><input class="fi" id="fa-v" type="number" placeholder="0,00" step="0.01"></div>
+            <div class="fg"><div class="fl">Data</div><input class="fi" id="fa-d" type="date"></div>
+            <div class="fa-btns">
+              <button class="btn btn-primary btn-sm" onclick="addRow('argamassa')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button>
+              <button class="btn btn-ghost btn-sm" onclick="tog('argamassa')">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJETOS -->
+      <div class="sp" id="sp-projetos">
+        <div class="metrics">
+          <div class="mc m0"><div class="mi"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div><div class="ml">Total</div><div class="mv" id="sp-total">0</div><div class="ms">projetos</div></div>
+          <div class="mc m2"><div class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="ml">Valor Total</div><div class="mv" id="sp-val" style="font-size:15px;padding-top:2px">R$0</div><div class="ms">carteira</div></div>
+          <div class="mc m4"><div class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ml">Com PDF</div><div class="mv" id="sp-pdf">0</div><div class="ms">anexados</div></div>
+          <div class="mc m3"><div class="mi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="ml">Pedidos</div><div class="mv" id="sp-ped">0</div><div class="ms">registrados</div></div>
+        </div>
+        <div class="tbar">
+          <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar projeto…" oninput="filt('projetos',this.value)"></div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-ghost btn-sm"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Filtrar</button>
+            <button class="btn btn-primary btn-sm" onclick="tog('projetos')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adicionar</button>
+          </div>
+        </div>
+        <div class="twrap">
+          <table><thead><tr><th>#</th><th>Nome</th><th>Nº Pedido</th><th>Valor (R$)</th><th>Data</th><th>Anexo</th><th>Ações</th></tr></thead>
+          <tbody id="tb-projetos"></tbody></table>
+          <div class="af" id="af-projetos">
+            <div class="fg"><div class="fl">Nome</div><input class="fi" id="fp-n" placeholder="Ex: Res. Alameda"></div>
+            <div class="fg"><div class="fl">Nº Pedido</div><input class="fi" id="fp-p" placeholder="OS-2025-001"></div>
+            <div class="fg"><div class="fl">Valor (R$)</div><input class="fi" id="fp-v" type="number" placeholder="0,00" step="0.01"></div>
+            <div class="fg"><div class="fl">Data</div><input class="fi" id="fp-d" type="date"></div>
+            <div class="fa-btns">
+              <button class="btn btn-primary btn-sm" onclick="addRow('projetos')"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button>
+              <button class="btn btn-ghost btn-sm" onclick="tog('projetos')">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ╔══ DASHBOARD ══╗ -->
+    <div class="page" id="page-graficos">
+      <div class="ph">
+        <div><div class="ph-title">Dashboard</div><div class="ph-sub">Análises interativas — clique nas legendas para filtrar</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="refreshCharts()"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Atualizar</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi ki0"><div class="kpi-ico" style="background:var(--a0d)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="kpi-lbl">Total</div><div class="kpi-v" style="color:var(--a0)" id="k-total">0</div><div class="kpi-s">registros</div></div></div>
+        <div class="kpi ki1"><div class="kpi-ico" style="background:var(--a2d)"><svg viewBox="0 0 24 24" style="stroke:var(--a2)"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div><div><div class="kpi-lbl">Valor Projetos</div><div class="kpi-v" style="color:var(--a2);font-size:14px;padding-top:2px" id="k-vproj">R$0</div><div class="kpi-s">carteira</div></div></div>
+        <div class="kpi ki2"><div class="kpi-ico" style="background:var(--a1d)"><svg viewBox="0 0 24 24" style="stroke:var(--a1)"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div><div><div class="kpi-lbl">Valor Argamassa</div><div class="kpi-v" style="color:var(--a1);font-size:14px;padding-top:2px" id="k-varg">R$0</div><div class="kpi-s">custo</div></div></div>
+        <div class="kpi ki3"><div class="kpi-ico" style="background:var(--a0d)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><div><div class="kpi-lbl">QTD Forma</div><div class="kpi-v" style="color:var(--a0)" id="k-qty">0</div><div class="kpi-s">unidades</div></div></div>
+        <div class="kpi ki4"><div class="kpi-ico" style="background:var(--a3d)"><svg viewBox="0 0 24 24" style="stroke:var(--a3)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="kpi-lbl">PDFs</div><div class="kpi-v" style="color:var(--a3)" id="k-pdf">0</div><div class="kpi-s">arquivos</div></div></div>
+        <div class="kpi ki5"><div class="kpi-ico" style="background:var(--a6d)"><svg viewBox="0 0 24 24" style="stroke:var(--a6)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="kpi-lbl">Total Custos</div><div class="kpi-v" style="color:var(--a6);font-size:14px;padding-top:2px" id="k-vtot">R$0</div><div class="kpi-s">proj+arg</div></div></div>
+      </div>
+      <div class="csel-row">
+        <div class="csel"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <select id="csel" onchange="setV(this.value)">
+            <option value="ov">Visão Geral</option>
+            <option value="fm">Análise de Forma</option>
+            <option value="fi">Análise Financeira</option>
+            <option value="tm">Linha do Tempo</option>
+          </select>
+        </div>
+        <span class="chint">— clique nas legendas para ocultar séries</span>
+      </div>
+
+      <div class="cv-panel on cgrid" id="cv-ov">
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a0)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><rect x="2" y="7" width="4" height="15"/><rect x="10" y="3" width="4" height="19"/><rect x="18" y="11" width="4" height="11"/></svg>Registros por Módulo</div><div class="cc-sub">Distribuição total</div></div><span class="cc-tag">Barras</span></div><div class="cw"><canvas id="ch-dist"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a4)"><svg viewBox="0 0 24 24" style="stroke:var(--a4)"><circle cx="12" cy="12" r="10"/></svg>Proporção</div><div class="cc-sub">% de cada módulo</div></div><span class="cc-tag">Rosca</span></div><div class="cw"><canvas id="ch-prop"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a1)"><svg viewBox="0 0 24 24" style="stroke:var(--a1)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>PDFs por Módulo</div><div class="cc-sub">Cobertura documental</div></div><span class="cc-tag">Polar</span></div><div class="cw"><canvas id="ch-polar"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a2)"><svg viewBox="0 0 24 24" style="stroke:var(--a2)"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>Projetos vs Argamassa</div><div class="cc-sub">Valores financeiros separados</div></div><span class="cc-tag">Comparativo</span></div><div class="cw"><canvas id="ch-fin2"></canvas></div></div>
+      </div>
+
+      <div class="cv-panel cgrid" id="cv-fm">
+        <div class="cc wide"><div class="cc-head"><div><div class="cc-title" style="color:var(--a0)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><rect x="2" y="7" width="4" height="15"/><rect x="10" y="3" width="4" height="19"/><rect x="18" y="11" width="4" height="11"/></svg>QTD por Registro</div><div class="cc-sub">Quantidade de cada item da Forma</div></div><span class="cc-tag">Horizontal</span></div><div class="cw tall"><canvas id="ch-fqty"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a3)"><svg viewBox="0 0 24 24" style="stroke:var(--a3)"><circle cx="12" cy="12" r="10"/></svg>UF — Distribuição</div><div class="cc-sub">Estados da federação</div></div><span class="cc-tag">Pizza</span></div><div class="cw"><canvas id="ch-fuf"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a5)"><svg viewBox="0 0 24 24" style="stroke:var(--a5)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>QTD por Responsável</div><div class="cc-sub">Carga por pessoa</div></div><span class="cc-tag">Barras</span></div><div class="cw"><canvas id="ch-fresp"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a1)"><svg viewBox="0 0 24 24" style="stroke:var(--a1)"><path d="M9 11l3 3L22 4"/></svg>Pedidos Vinculados</div><div class="cc-sub">Com vs sem pedido</div></div><span class="cc-tag">Rosca</span></div><div class="cw"><canvas id="ch-fped"></canvas></div></div>
+      </div>
+
+      <div class="cv-panel cgrid" id="cv-fi">
+        <div class="cc wide"><div class="cc-head"><div><div class="cc-title" style="color:var(--a2)"><svg viewBox="0 0 24 24" style="stroke:var(--a2)"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>Valor por Projeto</div><div class="cc-sub">Comparativo de valores</div></div><span class="cc-tag">Barras</span></div><div class="cw tall"><canvas id="ch-pval"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a3)"><svg viewBox="0 0 24 24" style="stroke:var(--a3)"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Custo Argamassa</div><div class="cc-sub">Distribuição por item</div></div><span class="cc-tag">Pizza</span></div><div class="cw"><canvas id="ch-aval"></canvas></div></div>
+        <div class="cc"><div class="cc-head"><div><div class="cc-title" style="color:var(--a4)"><svg viewBox="0 0 24 24" style="stroke:var(--a4)"><circle cx="12" cy="12" r="10"/></svg>Projetos vs Argamassa</div><div class="cc-sub">Participação no custo</div></div><span class="cc-tag">Rosca</span></div><div class="cw"><canvas id="ch-cmod"></canvas></div></div>
+      </div>
+
+      <div class="cv-panel cgrid" id="cv-tm">
+        <div class="cc wide"><div class="cc-head"><div><div class="cc-title" style="color:var(--a0)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Linha do Tempo</div><div class="cc-sub">Registros por mês em todos os módulos</div></div><span class="cc-tag">Linha</span></div><div class="cw tall"><canvas id="ch-tline"></canvas></div></div>
+        <div class="cc wide"><div class="cc-head"><div><div class="cc-title" style="color:var(--a3)"><svg viewBox="0 0 24 24" style="stroke:var(--a3)"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Atividade Mensal</div><div class="cc-sub">Barras agrupadas por módulo</div></div><span class="cc-tag">Barras</span></div><div class="cw"><canvas id="ch-tbar"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- ╔══ DOCS ══╗ -->
+    <div class="page" id="page-docs">
+      <div class="ph"><div><div class="ph-title">Documentos</div><div class="ph-sub">Todos os PDFs anexados aos registros</div></div></div>
+      <div class="dh">
+        <div class="dsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar…" id="dsq" oninput="renderDocs()"></div>
+        <div class="dfilters">
+          <button class="fc on" onclick="setDF('all',this)">Todos</button>
+          <button class="fc" onclick="setDF('forma',this)">Forma</button>
+          <button class="fc" onclick="setDF('argamassa',this)">Argamassa</button>
+          <button class="fc" onclick="setDF('projetos',this)">Projetos</button>
+        </div>
+      </div>
+      <div class="dgrid" id="dgrid"></div>
+    </div>
+
+    <div class="page" id="page-cfg"><div class="placeholder">⚙️ Configurações em breve</div></div>
+    <div class="page" id="page-usr"><div class="placeholder">👥 Usuários em breve</div></div>
+  </div>
+</div>
+
+<!-- ╔══ MODAL PDFs ══╗ -->
+<div class="ovl" id="pov">
+  <div class="modal">
+    <div class="mh">
+      <div class="mh-ico" style="background:var(--a6d)"><svg viewBox="0 0 24 24" style="stroke:var(--a6)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <span class="mh-title" id="pt">Gerenciar PDFs</span>
+      <button class="mclose" onclick="closePM()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="mb">
+      <div class="dz" id="dzz" onclick="document.getElementById('pfi').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="hDrop(event)">
+        <div class="dz-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <p>Clique ou arraste PDFs aqui</p><span>Apenas .pdf</span>
+      </div>
+      <input type="file" id="pfi" accept=".pdf" multiple onchange="hFile(this.files)">
+      <div class="plist" id="pl"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost btn-sm" onclick="closePM()">Fechar</button>
+      <button class="btn btn-primary btn-sm" onclick="savePdfs()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══ MODAL EDITAR ══╗ -->
+<div class="ovl" id="eov">
+  <div class="modal">
+    <div class="mh">
+      <div class="mh-ico" style="background:var(--a0d)"><svg viewBox="0 0 24 24" style="stroke:var(--a0)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+      <span class="mh-title">Editar Registro</span>
+      <button class="mclose" onclick="closeEM()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="mb" id="emb"></div>
+    <div class="mf">
+      <button class="btn btn-danger btn-sm" id="edelbtn"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Excluir</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeEM()">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEdit()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══ PDF VIEWER ══╗ -->
+<div class="ovl" id="vov">
+  <div class="pvm">
+    <div class="pvm-head">
+      <div class="mh-ico" style="background:var(--a6d);margin-right:10px;flex-shrink:0"><svg viewBox="0 0 24 24" style="stroke:var(--a6)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <span class="pvm-title" id="vtitle">—</span>
+      <button class="btn btn-ghost btn-sm" onclick="dlCur()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Baixar</button>
+      <button class="mclose" onclick="closeV()" style="margin-left:7px"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="pvm-body" id="vbody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="tmsg"></span></div>
+
+<script>
+/* ════════════════════════════════════════
+   FULL LOGIC — 100% PRESERVED & WORKING
+   ════════════════════════════════════════ */
+const db = { forma:[], argamassa:[], projetos:[] };
+let cpS=null,cpId=null,ceS=null,ceId=null,pPdfs=[],cvPdf=null,dFilt='all';
+const CH = {};
+const UF_LIST = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
+/* ── THEME ── */
+function toggleTheme() {
+  const h = document.documentElement, d = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('tbtn').textContent = d ? '🌙' : '☀️';
+  if (document.getElementById('page-graficos').classList.contains('on')) setTimeout(refreshCharts, 50);
+}
+
+/* ── NAVIGATION ── */
+const TITLES = { planilhas:'Planilhas Inteligentes', graficos:'Dashboard', docs:'Documentos', cfg:'Configurações', usr:'Usuários' };
+function showPage(pg, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  document.getElementById('page-' + pg).classList.add('on');
+  el.classList.add('on');
+  document.getElementById('tbtitle').textContent = TITLES[pg] || pg;
+  document.getElementById('tbcrumb').textContent = 'TaskGrid / ' + (TITLES[pg] || pg);
+  if (pg === 'graficos') setTimeout(refreshCharts, 60);
+  if (pg === 'docs') renderDocs();
+}
+function swSh(n, btn) {
+  document.querySelectorAll('.sp').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('sp-' + n).classList.add('on');
+  btn.classList.add('on');
+}
+function tog(s) { document.getElementById('af-' + s).classList.toggle('open') }
+
+/* ── ADD ROW ── */
+function addRow(s) {
+  const r = { id: Date.now(), pdfs: [] };
+  const g = id => document.getElementById(id)?.value.trim() || '';
+  const clr = ids => ids.forEach(id => { const e = document.getElementById(id); if (e) e.value = '' });
+  if (s === 'forma') {
+    if (!g('ff-n')) { toast('Informe o nome!', 1); return }
+    r.nome = g('ff-n'); r.pedido = g('ff-p') || '—'; r.qty = parseInt(g('ff-q')) || 0;
+    r.uf = g('ff-uf') || '—'; r.resp = g('ff-r') || '—'; r.data = g('ff-d');
+    clr(['ff-n','ff-p','ff-q','ff-r','ff-d']); document.getElementById('ff-uf').value = '';
+  } else if (s === 'argamassa') {
+    if (!g('fa-n')) { toast('Informe o nome!', 1); return }
+    r.nome = g('fa-n'); r.valor = parseFloat(g('fa-v')) || 0; r.data = g('fa-d');
+    clr(['fa-n','fa-v','fa-d']);
+  } else {
+    if (!g('fp-n')) { toast('Informe o nome!', 1); return }
+    r.nome = g('fp-n'); r.pedido = g('fp-p') || '—'; r.valor = parseFloat(g('fp-v')) || 0; r.data = g('fp-d');
+    clr(['fp-n','fp-p','fp-v','fp-d']);
+  }
+  db[s].push(r); tog(s); render(s); updStats(s); updBadge(); toast('Registro adicionado!');
+}
+
+/* ── RENDER ── */
+const fD = d => { if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y}` };
+const fV = v => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+const fS = v => v >= 1e6 ? 'R$' + (v/1e6).toFixed(1) + 'M' : v >= 1e3 ? 'R$' + (v/1e3).toFixed(0) + 'k' : 'R$' + v.toFixed(0);
+const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function pBadge(r, s) {
+  if (!r.pdfs?.length) return '<span class="pnone">—</span>';
+  const n = r.pdfs[0].name, sh = n.length > 11 ? n.slice(0, 11) + '…' : n, m = r.pdfs.length > 1 ? ` +${r.pdfs.length - 1}` : '';
+  return `<span class="pbadge" onclick="openPM('${s}','${r.id}')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${esc(sh)}${m}</span>`;
+}
+function rowActs(s, id) {
+  return `<div class="ac">
+    <button class="ab" title="PDFs" onclick="openPM('${s}','${id}')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button>
+    <button class="ab" title="Editar" onclick="openEM('${s}','${id}')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+    <button class="ab del" title="Excluir" onclick="delRow('${s}','${id}')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+  </div>`;
+}
+function buildRow(s, r, i) {
+  if (s === 'forma') return `<tr><td>${i}</td><td class="cn">${esc(r.nome)}</td><td class="cm">${esc(r.pedido)}</td><td class="cq">${r.qty||0}</td><td>${r.uf && r.uf !== '—' ? `<span class="pill p0">${esc(r.uf)}</span>` : '<span class="pnone">—</span>'}</td><td>${esc(r.resp)}</td><td class="cm">${fD(r.data)}</td><td>${pBadge(r,s)}</td><td>${rowActs(s,r.id)}</td></tr>`;
+  if (s === 'argamassa') return `<tr><td>${i}</td><td class="cn">${esc(r.nome)}</td><td class="cv">${fV(r.valor)}</td><td class="cm">${fD(r.data)}</td><td>${pBadge(r,s)}</td><td>${rowActs(s,r.id)}</td></tr>`;
+  return `<tr><td>${i}</td><td class="cn">${esc(r.nome)}</td><td class="cm">${esc(r.pedido)}</td><td class="cv">${fV(r.valor)}</td><td class="cm">${fD(r.data)}</td><td>${pBadge(r,s)}</td><td>${rowActs(s,r.id)}</td></tr>`;
+}
+function render(s) {
+  const tb = document.getElementById('tb-' + s);
+  document.getElementById('cnt-' + s).textContent = db[s].length;
+  const cols = { forma:9, argamassa:6, projetos:7 }[s];
+  if (!db[s].length) { tb.innerHTML = `<tr class="er"><td colspan="${cols}"><div class="ei"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>Nenhum registro. Clique em Adicionar.</td></tr>`; return }
+  tb.innerHTML = db[s].map((r, i) => buildRow(s, r, i + 1)).join('');
+}
+
+/* ── STATS ── */
+const setEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v };
+function updStats(s) {
+  const rows = db[s], wp = rows.filter(r => r.pdfs?.length).length;
+  const now = new Date(), mes = rows.filter(r => { if (!r.data) return false; const d = new Date(r.data); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() }).length;
+  if (s === 'forma') { setEl('sf-total', rows.length); setEl('sf-ped', rows.filter(r => r.pedido && r.pedido !== '—').length); setEl('sf-qty', rows.reduce((a, r) => a + (r.qty||0), 0)); setEl('sf-pdf', wp); setEl('sf-resp', new Set(rows.map(r => r.resp).filter(r => r && r !== '—')).size) }
+  else if (s === 'argamassa') { setEl('sa-total', rows.length); setEl('sa-val', fV(rows.reduce((a, r) => a + (r.valor||0), 0))); setEl('sa-pdf', wp); setEl('sa-mes', mes) }
+  else { setEl('sp-total', rows.length); setEl('sp-val', fV(rows.reduce((a, r) => a + (r.valor||0), 0))); setEl('sp-pdf', wp); setEl('sp-ped', rows.filter(r => r.pedido && r.pedido !== '—').length) }
+}
+function updBadge() { const t = [...db.forma, ...db.argamassa, ...db.projetos].reduce((a, r) => a + (r.pdfs?.length || 0), 0); setEl('dbadge', t) }
+function delRow(s, id) { db[s] = db[s].filter(r => r.id != id); render(s); updStats(s); updBadge(); renderDocs(); toast('Excluído.') }
+function filt(s, q) { document.querySelectorAll(`#tb-${s} tr:not(.er)`).forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none' }) }
+
+/* ── PDF MODAL ── */
+function openPM(s, id) { cpS = s; cpId = id; const rec = db[s].find(r => r.id == id); document.getElementById('pt').textContent = `PDFs — ${rec.nome}`; pPdfs = [...(rec.pdfs || [])]; renderPL(); document.getElementById('pov').classList.add('open') }
+function closePM() { document.getElementById('pov').classList.remove('open'); pPdfs = []; cpS = null; cpId = null }
+function hFile(files) { Array.from(files).forEach(f => { if (f.type === 'application/pdf') pPdfs.push({ name: f.name, size: f.size, url: URL.createObjectURL(f) }) }); renderPL() }
+function hDrop(e) { e.preventDefault(); document.getElementById('dzz').classList.remove('drag'); hFile(e.dataTransfer.files) }
+function renderPL() {
+  document.getElementById('pl').innerHTML = pPdfs.map((f, i) => `
+    <div class="pi">
+      <div class="pi-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <span class="pi-n">${esc(f.name)}</span>
+      <span class="pi-s">${f.size ? (f.size / 1024).toFixed(1) + 'KB' : ''}</span>
+      <div class="pi-acts">
+        <button class="pa pv" title="Ver" onclick="openV(pPdfs[${i}])"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="pa pd" title="Baixar" onclick="dl(pPdfs[${i}])"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+        <button class="pa pr" title="Remover" onclick="rmPdf(${i})"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>`).join('');
+}
+function rmPdf(i) { pPdfs.splice(i, 1); renderPL() }
+function savePdfs() { db[cpS].find(r => r.id == cpId).pdfs = [...pPdfs]; render(cpS); updStats(cpS); updBadge(); renderDocs(); closePM(); toast('PDFs salvos!') }
+
+/* ── PDF VIEWER ── */
+function openV(f) { cvPdf = f; document.getElementById('vtitle').textContent = f.name; const b = document.getElementById('vbody'); b.innerHTML = f.url ? `<iframe src="${f.url}" title="${esc(f.name)}"></iframe>` : `<div class="nopre"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Pré-visualização indisponível</p></div>`; document.getElementById('vov').classList.add('open') }
+function closeV() { document.getElementById('vov').classList.remove('open'); document.getElementById('vbody').innerHTML = ''; cvPdf = null }
+function dlCur() { if (cvPdf) dl(cvPdf) }
+function dl(f) { if (!f?.url) { toast('URL indisponível.', 1); return } const a = document.createElement('a'); a.href = f.url; a.download = f.name; a.click(); toast('Download iniciado!') }
+
+/* ── EDIT MODAL ── */
+function openEM(s, id) {
+  ceS = s; ceId = id; const rec = db[s].find(r => r.id == id);
+  const b = document.getElementById('emb'); const e = k => esc(rec[k] || '');
+  const ufSel = UF_LIST.map(u => `<option${rec.uf === u ? ' selected' : ''}>${u}</option>`).join('');
+  if (s === 'forma') b.innerHTML = `<label>Nome<input class="fi" id="en" value="${e('nome')}"></label><label>Pedido<input class="fi" id="ep" value="${rec.pedido !== '—' ? e('pedido') : ''}"></label><label>QTD<input class="fi" id="eq" type="number" value="${rec.qty||0}" min="0"></label><label>UF<select class="fs" id="eu" style="width:100%"><option value="">—</option>${ufSel}</select></label><label>Responsável<input class="fi" id="er" value="${rec.resp !== '—' ? e('resp') : ''}"></label><label>Data<input class="fi" id="ed" type="date" value="${rec.data||''}"></label>`;
+  else if (s === 'argamassa') b.innerHTML = `<label>Nome<input class="fi" id="en" value="${e('nome')}"></label><label>Valor (R$)<input class="fi" id="ev" type="number" value="${rec.valor||0}" step="0.01"></label><label>Data<input class="fi" id="ed" type="date" value="${rec.data||''}"></label>`;
+  else b.innerHTML = `<label>Nome<input class="fi" id="en" value="${e('nome')}"></label><label>Nº Pedido<input class="fi" id="ep" value="${rec.pedido !== '—' ? e('pedido') : ''}"></label><label>Valor (R$)<input class="fi" id="ev" type="number" value="${rec.valor||0}" step="0.01"></label><label>Data<input class="fi" id="ed" type="date" value="${rec.data||''}"></label>`;
+  document.getElementById('edelbtn').onclick = () => { delRow(s, id); closeEM() };
+  document.getElementById('eov').classList.add('open');
+}
+function closeEM() { document.getElementById('eov').classList.remove('open') }
+function saveEdit() {
+  const rec = db[ceS].find(r => r.id == ceId);
+  const g = id => document.getElementById(id)?.value.trim() || '';
+  rec.nome = g('en') || rec.nome;
+  if (ceS === 'forma') { rec.pedido = g('ep') || '—'; rec.qty = parseInt(g('eq')) || 0; rec.uf = g('eu') || '—'; rec.resp = g('er') || '—'; rec.data = g('ed') }
+  else if (ceS === 'argamassa') { rec.valor = parseFloat(g('ev')) || 0; rec.data = g('ed') }
+  else { rec.pedido = g('ep') || '—'; rec.valor = parseFloat(g('ev')) || 0; rec.data = g('ed') }
+  render(ceS); updStats(ceS); closeEM(); toast('Salvo com sucesso!');
+}
+function addCurrent() { const a = document.querySelector('#page-planilhas .sp.on'); if (!a) return; const s = a.id.replace('sp-', ''); tog(s); document.getElementById('af-' + s).scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+
+/* ── DOCS PAGE ── */
+function setDF(f, el) { dFilt = f; document.querySelectorAll('.fc').forEach(c => c.classList.remove('on')); el.classList.add('on'); renderDocs() }
+function renderDocs() {
+  const q = (document.getElementById('dsq')?.value || '').toLowerCase();
+  const g = document.getElementById('dgrid');
+  let all = [];
+  ['forma', 'argamassa', 'projetos'].forEach(s => { db[s].forEach(rec => { (rec.pdfs || []).forEach(f => { all.push({ ...f, rn: rec.nome, src: s }) }) }) });
+  if (dFilt !== 'all') all = all.filter(d => d.src === dFilt);
+  if (q) all = all.filter(d => d.name.toLowerCase().includes(q) || d.rn.toLowerCase().includes(q));
+  if (!all.length) { g.innerHTML = `<div class="dempty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Nenhum documento.<br><small>Anexe PDFs nos registros das planilhas.</small></p></div>`; return }
+  const srcL = { forma: 'Forma', argamassa: 'Argamassa', projetos: 'Projetos' };
+  const srcC = { forma: 'src-f', argamassa: 'src-a', projetos: 'src-p' };
+  g.innerHTML = all.map((_, i) => `<div class="dcard"><div class="dc-top"><div class="dc-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="dc-name">${esc(all[i].name)}</div><div class="dc-meta">${all[i].size ? (all[i].size / 1024).toFixed(1) + ' KB' : ''}</div><div class="dc-src ${srcC[all[i].src]}">${srcL[all[i].src]}</div><div class="dc-meta" style="margin-top:4px">📎 ${esc(all[i].rn)}</div></div></div><div class="dc-acts"><button class="btn btn-ghost btn-sm dv"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Ver</button><button class="btn btn-ghost btn-sm dd"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Baixar</button></div></div>`).join('');
+  g.querySelectorAll('.dcard').forEach((c, i) => { c.querySelector('.dv').onclick = () => openV(all[i]); c.querySelector('.dd').onclick = () => dl(all[i]) });
+}
+
+/* ── TOAST ── */
+function toast(msg, err) { const t = document.getElementById('toast'), m = document.getElementById('tmsg'); m.textContent = msg; t.classList.toggle('err', !!err); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600) }
+
+/* ── CHARTS ── */
+function gTC() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    grid: dark ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.055)',
+    tick: dark ? '#4d5a7a' : '#8a94b8',
+    tt: { backgroundColor: dark ? '#101320' : '#fff', borderColor: dark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.08)', borderWidth: 1, titleColor: dark ? '#edf0ff' : '#0c0f1e', bodyColor: dark ? '#6b7799' : '#4a5580', padding: 11, cornerRadius: 10 }
+  };
+}
+const AP = ['rgba(124,58,237,.8)','rgba(6,182,212,.8)','rgba(245,158,11,.8)','rgba(16,185,129,.8)','rgba(59,130,246,.8)','rgba(236,72,153,.8)','rgba(239,68,68,.8)'];
+const AL = { a0:'rgba(124,58,237,1)', a1:'rgba(6,182,212,1)', a2:'rgba(245,158,11,1)', a3:'rgba(16,185,129,1)' };
+const AF = { a0:'rgba(124,58,237,.1)', a1:'rgba(6,182,212,.1)', a2:'rgba(245,158,11,.09)', a3:'rgba(16,185,129,.09)' };
+const pal = n => Array.from({ length: n }, (_, i) => AP[i % AP.length]);
+function mk(id, cfg) { const c = document.getElementById(id); if (!c) return; if (CH[id]) CH[id].destroy(); try { CH[id] = new Chart(c.getContext('2d'), cfg) } catch (e) {} }
+function bO(ex = {}) { const t = gTC(); const sc = { grid: { color: t.grid }, ticks: { color: t.tick, font: { size: 11, family: 'JetBrains Mono' } } }; return { responsive: true, maintainAspectRatio: false, animation: { duration: 520, easing: 'easeInOutQuart' }, plugins: { legend: { labels: { color: t.tick, font: { size: 11, family: 'Inter' } } }, tooltip: t.tt }, scales: { x: sc, y: sc }, ...ex } }
+function nLO() { const o = bO(); o.plugins.legend = { display: false }; return o }
+function dO() { const t = gTC(); return { responsive: true, maintainAspectRatio: false, cutout: '64%', animation: { duration: 520 }, plugins: { legend: { position: 'bottom', labels: { color: t.tick, font: { size: 11, family: 'Inter' }, padding: 13, boxWidth: 10 } }, tooltip: t.tt } } }
+function pO() { const o = dO(); delete o.cutout; return o }
+function setV(v) { document.querySelectorAll('.cv-panel').forEach(e => e.classList.remove('on')); const e = document.getElementById('cv-' + v); if (e) e.classList.add('on'); refreshCharts() }
+
+function refreshCharts() {
+  const vp = db.projetos.reduce((a, r) => a + (r.valor||0), 0);
+  const va = db.argamassa.reduce((a, r) => a + (r.valor||0), 0);
+  const tot = db.forma.length + db.argamassa.length + db.projetos.length;
+  const qty = db.forma.reduce((a, r) => a + (r.qty||0), 0);
+  const pdfs = [...db.forma, ...db.argamassa, ...db.projetos].filter(r => r.pdfs?.length).length;
+  setEl('k-total', tot); setEl('k-vproj', fS(vp)); setEl('k-varg', fS(va));
+  setEl('k-qty', qty); setEl('k-pdf', pdfs); setEl('k-vtot', fS(vp + va));
+  const v = document.getElementById('csel')?.value || 'ov';
+  if (v === 'ov') dOv(); else if (v === 'fm') dFm(); else if (v === 'fi') dFi(); else dTm();
+}
+
+function dOv() {
+  const t = gTC();
+  mk('ch-dist', { type: 'bar', data: { labels: ['Forma', 'Argamassa', 'Projetos'], datasets: [{ label: 'Registros', data: [db.forma.length, db.argamassa.length, db.projetos.length], backgroundColor: [AP[0], AP[1], AP[2]], borderRadius: 9, borderSkipped: false }] }, options: nLO() });
+  mk('ch-prop', { type: 'doughnut', data: { labels: ['Forma', 'Argamassa', 'Projetos'], datasets: [{ data: [db.forma.length, db.argamassa.length, db.projetos.length], backgroundColor: [AP[0], AP[1], AP[2]], borderWidth: 0, hoverOffset: 11 }] }, options: dO() });
+  const fp = db.forma.filter(r => r.pdfs?.length).length, ap = db.argamassa.filter(r => r.pdfs?.length).length, pp = db.projetos.filter(r => r.pdfs?.length).length;
+  mk('ch-polar', { type: 'polarArea', data: { labels: ['Forma', 'Argamassa', 'Projetos'], datasets: [{ data: [fp, ap, pp], backgroundColor: ['rgba(124,58,237,.4)', 'rgba(6,182,212,.4)', 'rgba(245,158,11,.4)'], borderColor: [AL.a0, AL.a1, AL.a2], borderWidth: 1.5 }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 520 }, plugins: { legend: { position: 'bottom', labels: { color: t.tick, font: { size: 11, family: 'Inter' }, padding: 13, boxWidth: 10 } }, tooltip: t.tt }, scales: { r: { grid: { color: t.grid }, ticks: { color: t.tick, backdropColor: 'transparent', font: { size: 10 } } } } } });
+  const vp2 = db.projetos.reduce((a, r) => a + (r.valor||0), 0), va2 = db.argamassa.reduce((a, r) => a + (r.valor||0), 0);
+  const o = nLO(); o.scales.y.ticks = { ...o.scales.y.ticks, callback: v => fS(v) };
+  mk('ch-fin2', { type: 'bar', data: { labels: ['Projetos', 'Argamassa'], datasets: [{ label: 'Valor', data: [vp2, va2], backgroundColor: [AP[3], AP[1]], borderRadius: 10, borderSkipped: false }] }, options: o });
+}
+
+function dFm() {
+  const lb = db.forma.map(r => r.nome.length > 18 ? r.nome.slice(0, 18) + '…' : r.nome), vl = db.forma.map(r => r.qty || 0);
+  const o = nLO(); o.indexAxis = 'y';
+  mk('ch-fqty', { type: 'bar', data: { labels: lb.length ? lb : ['—'], datasets: [{ label: 'QTD', data: vl.length ? vl : [0], backgroundColor: pal(lb.length || 1), borderRadius: 7, borderSkipped: false }] }, options: o });
+  const ufm = {}; db.forma.forEach(r => { const k = r.uf && r.uf !== '—' ? r.uf : '—'; ufm[k] = (ufm[k] || 0) + 1 });
+  mk('ch-fuf', { type: 'pie', data: { labels: Object.keys(ufm), datasets: [{ data: Object.values(ufm), backgroundColor: pal(Object.keys(ufm).length), borderWidth: 0, hoverOffset: 11 }] }, options: pO() });
+  const rm = {}; db.forma.forEach(r => { const k = r.resp && r.resp !== '—' ? r.resp : 'Indef.'; rm[k] = (rm[k] || 0) + (r.qty || 0) });
+  mk('ch-fresp', { type: 'bar', data: { labels: Object.keys(rm).length ? Object.keys(rm) : ['—'], datasets: [{ label: 'QTD', data: Object.values(rm).length ? Object.values(rm) : [0], backgroundColor: pal(Object.keys(rm).length || 1), borderRadius: 8, borderSkipped: false }] }, options: nLO() });
+  const cp = db.forma.filter(r => r.pedido && r.pedido !== '—').length, sp = db.forma.length - cp;
+  mk('ch-fped', { type: 'doughnut', data: { labels: ['Com Pedido', 'Sem Pedido'], datasets: [{ data: [cp, sp], backgroundColor: [AP[0], AP[2]], borderWidth: 0, hoverOffset: 11 }] }, options: dO() });
+}
+
+function dFi() {
+  const pl = db.projetos.map(r => r.nome.length > 14 ? r.nome.slice(0, 14) + '…' : r.nome), pv = db.projetos.map(r => r.valor || 0);
+  const o = nLO(); o.scales.y.ticks = { ...o.scales.y.ticks, callback: v => fS(v) };
+  mk('ch-pval', { type: 'bar', data: { labels: pl.length ? pl : ['—'], datasets: [{ label: 'Valor', data: pv.length ? pv : [0], backgroundColor: AL.a3, borderRadius: 10, borderSkipped: false }] }, options: o });
+  const al = db.argamassa.map(r => r.nome.length > 12 ? r.nome.slice(0, 12) + '…' : r.nome), av = db.argamassa.map(r => r.valor || 0);
+  mk('ch-aval', { type: 'pie', data: { labels: al.length ? al : ['—'], datasets: [{ data: av.length ? av : [1], backgroundColor: pal(al.length || 1), borderWidth: 0, hoverOffset: 11 }] }, options: pO() });
+  const ta = db.argamassa.reduce((a, r) => a + (r.valor||0), 0), tp = db.projetos.reduce((a, r) => a + (r.valor||0), 0);
+  mk('ch-cmod', { type: 'doughnut', data: { labels: ['Argamassa', 'Projetos'], datasets: [{ data: [ta, tp], backgroundColor: [AP[1], AP[0]], borderWidth: 0, hoverOffset: 11 }] }, options: dO() });
+}
+
+function dTm() {
+  const all = [...db.forma.map(r => ({ d: r.data, m: 'Forma' })), ...db.argamassa.map(r => ({ d: r.data, m: 'Argamassa' })), ...db.projetos.map(r => ({ d: r.data, m: 'Projetos' }))].filter(r => r.d);
+  const months = {}; all.forEach(r => { const [y, m] = r.d.split('-'); const k = `${y}-${m}`; if (!months[k]) months[k] = { Forma: 0, Argamassa: 0, Projetos: 0 }; months[k][r.m]++ });
+  const keys = Object.keys(months).sort();
+  const MN = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const mL = keys.map(k => { const [y, m] = k.split('-'); return `${MN[parseInt(m) - 1]}/${y.slice(2)}` });
+  const em = !keys.length;
+  mk('ch-tline', { type: 'line', data: { labels: em ? ['—'] : mL, datasets: [{ label: 'Forma', data: em ? [0] : keys.map(k => months[k].Forma), borderColor: AL.a0, backgroundColor: AF.a0, fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 7, borderWidth: 2.5 }, { label: 'Argamassa', data: em ? [0] : keys.map(k => months[k].Argamassa), borderColor: AL.a1, backgroundColor: AF.a1, fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 7, borderWidth: 2.5 }, { label: 'Projetos', data: em ? [0] : keys.map(k => months[k].Projetos), borderColor: AL.a2, backgroundColor: AF.a2, fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 7, borderWidth: 2.5 }] }, options: bO() });
+  mk('ch-tbar', { type: 'bar', data: { labels: em ? ['—'] : mL, datasets: [{ label: 'Forma', data: em ? [0] : keys.map(k => months[k].Forma), backgroundColor: AP[0], borderRadius: 6, borderSkipped: false }, { label: 'Argamassa', data: em ? [0] : keys.map(k => months[k].Argamassa), backgroundColor: AP[1], borderRadius: 6, borderSkipped: false }, { label: 'Projetos', data: em ? [0] : keys.map(k => months[k].Projetos), backgroundColor: AP[2], borderRadius: 6, borderSkipped: false }] }, options: bO() });
+}
+
+/* ── OVERLAY CLOSE ── */
+document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => {
+  if (e.target === o) { o.classList.remove('open'); pPdfs = []; if (o.id === 'vov') { document.getElementById('vbody').innerHTML = ''; cvPdf = null } }
+}));
+
+/* ── INIT ── */
+['forma', 'argamassa', 'projetos'].forEach(s => { render(s); updStats(s) });
+updBadge();
+</script>
+</body>
+</html>
